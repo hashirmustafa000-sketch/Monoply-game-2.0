@@ -7,22 +7,22 @@
 #include<algorithm>
 #include<cctype>
 
-int n = 0;          //number of players (4-8), asked at the start of the game
-int pTurn = 0;      //which players turn is it
+int n = 0;//number of players (4-8), asked at the start of the game
+int pTurn = 0;//which players turn is it
 bool gameOver = false;
 int lastDiceTotal = 0;
-bool lastRollDouble = false; //was the last roll a double?
-int doublesInRow = 0;        //how many doubles in a row this turn
+bool lastRollDouble = false;//was the last roll a double?
+int doublesInRow = 0;//how many doubles in a row this turn
 int dieRoll();
 int updtPosition(int& position);
 enum eType { property, tax, comminty_chest, railroad, utility, chance, go, jail, go_to_jail, free_parking };
-class Player { //class name with capital 'P'
+class Player {//class name with capital 'P'
 public:
 	int id;
-	Player(int n = 0) :id(n) {} //id 0 = Bank
+	Player(int n = 0) :id(n) {}//id 0 = Bank
 	std::string name;
 	int pos = 0;//position
-	int cash = 1500; //cash
+	int cash = 1500;//cash
 	int debt = 0;
 	int creditorID = -1;
 	bool inJail = false;
@@ -33,13 +33,13 @@ public:
 	void turn() {
 		int oldPos = pos;
 		pos = updtPosition(pos);
-		if (pos < oldPos) { //crossed GO
+		if (pos < oldPos) {//crossed GO
 			cash += 200;
 			std::cout << name << " passed GO and collected $200.\n";
 		}
 	}
 };
-std::vector<Player> players; //players[0] = Bank, players[1..n] = the real players
+std::vector<Player> players;//players[0] : Bank, players[1..n]: real players
 
 class Place {
 public:
@@ -47,26 +47,22 @@ public:
 	eType type;
 	int price = 0;
 	std::string color = "None";
-	int rent = 0; //for tax squares this is the tax amount
-
-	Player owner = Player(0);  // id 0 = Bank owns unpurchased properties
-
+	int rent = 0;//for tax squares this is the tax amount
+	Player owner = Player(0);//Default so bank owns the unpurchased properties
 	int houses = 0;
 	bool hotel = false;
 	bool mortgaged = false;
-
-	// Rent values:
-	// [0] = No houses
-	// [1] = 1 house
-	// [2] = 2 houses
-	// [3] = 3 houses
-	// [4] = 4 houses
-	// [5] = Hotel
-
+	/* Rent values:
+	[0] = No houses
+	[1] = 1 house
+	[2] = 2 houses
+	[3] = 3 houses
+	[4] = 4 houses
+	[5] = Hotel*/
 	int rentSchedule[6] = {};
 };
 
-// ---------- Console / input helpers ----------
+//Console/input helpers
 void clearScreen();
 void pressEnterToContinue(const std::string& message);
 std::string readLine();
@@ -74,59 +70,42 @@ int getInt();
 int getIntInRange(int low, int high);
 bool getYesNo(const std::string& question);
 
-// ---------- Money helpers ----------
+//Money helpers
 void payPlayer(Player& payer, int creditorID, int amount);
 void payBank(Player& player, int amount);
 void collectFromBank(Player& player, int amount);
 void movePlayerTo(Player& player, int target);
 int nearestSquare(Place board[], int from, eType type);
 
-// ---------- Display ----------
+//Display
 void showStatus(std::vector<Player>& players, Place board[]);
 void showProperties(Player& player, Place board[]);
 void showBoard(std::vector<Player>& players, Place board[]);
 
-// Property setup
+//Property setup
 void setupPropertyData(Place board[]);
+void setStreet(Place board[], int pos, int price, std::string color, int r0, int r1, int r2, int r3, int r4, int rh);
 
-void setStreet(Place board[], int pos, int price,
-	std::string color, int r0, int r1,
-	int r2, int r3, int r4, int rh);
-
-// Property handling
+//Property handling
 bool isPurchasable(Place& place);
-
-void propHandle(Player& player, Place& place,
-	std::vector<Player>& players, Place board[], int playerIndex,
-	int diceTotal);
-
-void buyProperty(Player& player, Place& place,
-	std::vector<Player>& players);
+void propHandle(Player& player, Place& place, std::vector<Player>& players, Place board[], int playerIndex, int diceTotal);
+void buyProperty(Player& player, Place& place, std::vector<Player>& players);
 
 // Rent
 int countRailroads(Place board[], int ownerID);
 int countUtilities(Place board[], int ownerID);
-
-bool ownsFullColorGroup(Place board[], int ownerID,
-	std::string color);
-
-int calculateRent(Place board[], int pos,
-	int diceTotal);
-
-void payRent(Player& player, Place& place,
-	std::vector<Player>& players, Place board[], int diceTotal);
+bool ownsFullColorGroup(Place board[], int ownerID, std::string color);
+int calculateRent(Place board[], int pos, int diceTotal);
+void payRent(Player& player, Place& place, std::vector<Player>& players, Place board[], int diceTotal);
 
 // Auction
 void auctionProperty(Place& place, std::vector<Player>& players);
 
 // Mortgage
-void mortgageProperty(Player& player, Place board[],
-	int playerIndex);
+void mortgageProperty(Player& player, Place board[], int playerIndex);
+void unmortgageProperty(Player& player, Place board[], int playerIndex);
 
-void unmortgageProperty(Player& player, Place board[],
-	int playerIndex);
-
-// Houses and hotels
+//Houses and hotels
 int houseCost(const std::string& color);
 int buildingLevel(const Place& place);
 int groupMinLevel(Place board[], const std::string& color);
@@ -136,12 +115,10 @@ void buildOnProperty(Player& player, Place board[]);
 void sellBuilding(Player& player, Place board[]);
 
 // Trading
-void tradeProperties(Player& player, std::vector<Player>& players,
-	Place board[], int playerIndex);
+void tradeProperties(Player& player, std::vector<Player>& players, Place board[], int playerIndex);
 
 // Property management menu
-void propertyManagementMenu(Player& player, std::vector<Player>& players,
-	Place board[], int playerIndex);
+void propertyManagementMenu(Player& player, std::vector<Player>& players, Place board[], int playerIndex);
 
 // Cards
 void drawChanceCard(Player& player, Place board[], std::vector<Player>& allPlayers);
@@ -168,11 +145,10 @@ int main() {
 	players.resize(n + 1);
 	players[0] = Player(0);
 	players[0].name = "Bank";
-	players[0].cash = 1000000;//the bank never runs out of money
-
+	players[0].cash = 1000000;//the bank has alot of cash
 	for (int i = 1;i <= n;i++) {//making objects for each player
 		players[i] = Player(i);
-		std::cout << "Enter name of player " << i << " : ";
+		std::cout << "Enter name of player " << i << " : ";//naming players too
 		std::string nm = readLine();
 		if (nm.find_first_not_of(" \t") == std::string::npos)
 			nm = "Player " + std::to_string(i);
@@ -227,12 +203,12 @@ int main() {
 			pTurn = pTurn % n;
 			pTurn++;
 		} while (players[pTurn].bankrupt);
-
 		clearScreen();
 		showStatus(players, place);
 		std::cout << "\n\nTurn of " << players[pTurn].name << "\n";
-		action(players[pTurn], place, players, pTurn);
 
+		action(players[pTurn], place, players, pTurn);//inner main()
+		
 		if (gameOver) break;
 		if (countActivePlayers(players) <= 1) { //winner detection
 			for (int i = 1;i <= n;i++) {
@@ -246,9 +222,7 @@ int main() {
 	std::cout << "\nGame over. Thanks for playing!\n";
 }
 
-// =====================================================================
-//                      CONSOLE / INPUT HELPERS
-// =====================================================================
+//console/input helpers
 void clearScreen()
 {
 #ifdef _WIN32
@@ -262,7 +236,7 @@ void pressEnterToContinue(const std::string& message)
 	std::cout << message;
 	readLine();
 }
-std::string readLine() //reads one whole line, exits cleanly if input is closed
+std::string readLine()//reads one whole line, exits cleanly if input is closed
 {
 	std::string s;
 	if (!std::getline(std::cin, s)) {
@@ -271,7 +245,7 @@ std::string readLine() //reads one whole line, exits cleanly if input is closed
 	}
 	return s;
 }
-int getInt() //safe number input (does not break if a letter is typed)
+int getInt() //safe number input(with bad input handling)
 {
 	while (true) {
 		std::string s = readLine();
@@ -306,9 +280,68 @@ bool getYesNo(const std::string& question)
 	}
 }
 
-// =====================================================================
-//                           MONEY HELPERS
-// =====================================================================
+//DISPLAY
+void showStatus(std::vector<Player>& players, Place board[])//Shows all players and their status
+{
+	std::cout << "================================= PLAYERS =================================\n";
+	std::cout << std::left << std::setw(4) << "ID" << std::setw(16) << "Name"
+		<< std::setw(10) << "Cash" << std::setw(24) << "Square"
+		<< std::setw(7) << "Props" << "Status\n";
+	for (int i = 1; i <= n; i++)
+	{
+		int count = 0;
+		for (int k = 0; k < 40; k++)
+			if (isPurchasable(board[k]) && board[k].owner.id == i) count++;
+
+		std::string status = "";
+		if (players[i].bankrupt) status = "BANKRUPT";
+		else if (players[i].inJail) status = "In jail";
+		if (players[i].debt > 0 && !players[i].bankrupt) status += " (debt $" + std::to_string(players[i].debt) + ")";
+
+		std::cout << std::left << std::setw(4) << i << std::setw(16) << players[i].name.substr(0, 15)
+			<< "$" << std::setw(9) << players[i].cash
+			<< std::setw(24) << board[players[i].pos].title.substr(0, 23)
+			<< std::setw(7) << count << status << "\n";
+	}
+	std::cout << "===========================================================================\n";
+}
+void showProperties(Player& player, Place board[])//Shows properties of the given player
+{
+	std::cout << "\nProperties of " << player.name << ":\n";
+	bool any = false;
+	for (int i = 0; i < 40; i++)
+	{
+		if (isPurchasable(board[i]) && board[i].owner.id == player.id)
+		{
+			any = true;
+			std::cout << "  [" << i + 1 << "] " << board[i].title;
+			if (board[i].type == eType::property) std::cout << " (" << board[i].color << ")";
+			if (board[i].hotel) std::cout << " - HOTEL";
+			else if (board[i].houses > 0) std::cout << " - " << board[i].houses << " house(s)";
+			if (board[i].mortgaged) std::cout << " (mortgaged)";
+			std::cout << "\n";
+		}
+	}
+	if (!any) std::cout << "  (none)\n";
+}
+void showBoard(std::vector<Player>& players, Place board[])//shows the boards current state
+{
+	std::cout << "\n================ BOARD ================\n";
+	for (int i = 0; i < 40; i++)
+	{
+		std::cout << std::right << std::setw(2) << i + 1 << ". " << std::left << std::setw(24) << board[i].title;
+		if (isPurchasable(board[i]))
+		{
+			std::cout << "$" << std::setw(5) << board[i].price << " owner: " << players[board[i].owner.id].name;
+			if (board[i].hotel) std::cout << " [hotel]";
+			else if (board[i].houses > 0) std::cout << " [" << board[i].houses << " houses]";
+			if (board[i].mortgaged) std::cout << " [mortgaged]";
+		}
+		std::cout << "\n";
+	}
+}
+
+//MONEY HELPERS
 void payPlayer(Player& payer, int creditorID, int amount) //creditorID 0 = Bank. Shortfall becomes debt.
 {
 	int paid = std::min(payer.cash, amount);
@@ -351,72 +384,7 @@ int nearestSquare(Place board[], int from, eType type) //next square of that typ
 	return from;
 }
 
-// =====================================================================
-//                              DISPLAY
-// =====================================================================
-void showStatus(std::vector<Player>& players, Place board[])
-{
-	std::cout << "================================= PLAYERS =================================\n";
-	std::cout << std::left << std::setw(4) << "ID" << std::setw(16) << "Name"
-		<< std::setw(10) << "Cash" << std::setw(24) << "Square"
-		<< std::setw(7) << "Props" << "Status\n";
-	for (int i = 1; i <= n; i++)
-	{
-		int count = 0;
-		for (int k = 0; k < 40; k++)
-			if (isPurchasable(board[k]) && board[k].owner.id == i) count++;
-
-		std::string status = "";
-		if (players[i].bankrupt) status = "BANKRUPT";
-		else if (players[i].inJail) status = "In jail";
-		if (players[i].debt > 0 && !players[i].bankrupt) status += " (debt $" + std::to_string(players[i].debt) + ")";
-
-		std::cout << std::left << std::setw(4) << i << std::setw(16) << players[i].name.substr(0, 15)
-			<< "$" << std::setw(9) << players[i].cash
-			<< std::setw(24) << board[players[i].pos].title.substr(0, 23)
-			<< std::setw(7) << count << status << "\n";
-	}
-	std::cout << "===========================================================================\n";
-}
-void showProperties(Player& player, Place board[])
-{
-	std::cout << "\nProperties of " << player.name << ":\n";
-	bool any = false;
-	for (int i = 0; i < 40; i++)
-	{
-		if (isPurchasable(board[i]) && board[i].owner.id == player.id)
-		{
-			any = true;
-			std::cout << "  [" << i + 1 << "] " << board[i].title;
-			if (board[i].type == eType::property) std::cout << " (" << board[i].color << ")";
-			if (board[i].hotel) std::cout << " - HOTEL";
-			else if (board[i].houses > 0) std::cout << " - " << board[i].houses << " house(s)";
-			if (board[i].mortgaged) std::cout << " (mortgaged)";
-			std::cout << "\n";
-		}
-	}
-	if (!any) std::cout << "  (none)\n";
-}
-void showBoard(std::vector<Player>& players, Place board[])
-{
-	std::cout << "\n================ BOARD ================\n";
-	for (int i = 0; i < 40; i++)
-	{
-		std::cout << std::right << std::setw(2) << i + 1 << ". " << std::left << std::setw(24) << board[i].title;
-		if (isPurchasable(board[i]))
-		{
-			std::cout << "$" << std::setw(5) << board[i].price << " owner: " << players[board[i].owner.id].name;
-			if (board[i].hotel) std::cout << " [hotel]";
-			else if (board[i].houses > 0) std::cout << " [" << board[i].houses << " houses]";
-			if (board[i].mortgaged) std::cout << " [mortgaged]";
-		}
-		std::cout << "\n";
-	}
-}
-
-// =====================================================================
-//                     TURN, MOVEMENT AND JAIL
-// =====================================================================
+//TURN, MOVEMENT AND JAIL
 int dieRoll() {//rolls two dice, returns the sum, remembers if it was a double
 	int d1 = std::rand() % 6 + 1;
 	int d2 = std::rand() % 6 + 1;
@@ -427,20 +395,20 @@ int dieRoll() {//rolls two dice, returns the sum, remembers if it was a double
 	lastDiceTotal = d1 + d2;
 	return lastDiceTotal;
 }
-int updtPosition(int& position) {
+int updtPosition(int& position)//updates the position and handles jail for three doubles
+{
 	int roll = dieRoll();
-	if (doublesInRow == 3) return position; //third double: do not move, action() sends to jail
+	if (doublesInRow == 3) return position;//three doubles results in no movement, action() sends to jail
 	return ((position + roll) % 40);
 }
-void sendToJail(Player& player)
+void sendToJail(Player& player)//sets the players status & pos to jail's
 {
 	player.pos = 10;
 	player.inJail = true;
 	player.jailTurns = 0;
 	std::cout << player.name << " goes to JAIL!\n";
 }
-// returns 0 = still in jail, 1 = free and already moved, 2 = free, roll normally
-int jailTurn(Player& player)
+int jailTurn(Player& player)//returns 0: still in jail, 1: free and already moved, 2: free, roll normally
 {
 	std::cout << "\n" << player.name << " is in jail (attempt " << player.jailTurns + 1 << " of 3).\n";
 	std::cout << "1. Pay $50 fine\n2. Try to roll doubles\n";
@@ -452,7 +420,6 @@ int jailTurn(Player& player)
 	}
 	std::cout << "Choice: ";
 	int choice = getIntInRange(1, maxChoice);
-
 	if (choice == 3)
 	{
 		player.jailFreeCards--;
@@ -473,7 +440,6 @@ int jailTurn(Player& player)
 		}
 		std::cout << "You cannot afford the fine. You must try for doubles.\n";
 	}
-
 	int roll = dieRoll();
 	if (lastRollDouble)
 	{
@@ -483,7 +449,6 @@ int jailTurn(Player& player)
 		std::cout << "Doubles! " << player.name << " is out of jail.\n";
 		return 1;
 	}
-
 	player.jailTurns++;
 	if (player.jailTurns >= 3)
 	{
@@ -500,43 +465,27 @@ int jailTurn(Player& player)
 void landOnSquare(Player& player, Place board[], std::vector<Player>& allPlayers, int playerIndex)
 {
 	Place& landedPlace = board[player.pos];
-	std::cout << "\n" << player.name
-		<< " landed on: " << landedPlace.title << "\n";
-
-	if (landedPlace.type == eType::go_to_jail)
-	{
-		sendToJail(player);
-	}
+	std::cout << "\n" << player.name << " landed on: " << landedPlace.title << "\n";
+	if (landedPlace.type == eType::go_to_jail) sendToJail(player);
 	else if (isPurchasable(landedPlace))
-	{
-		propHandle(player, landedPlace, allPlayers,
-			board, playerIndex, lastDiceTotal);
-	}
-	else if (landedPlace.type == eType::tax)
-	{
+		propHandle(player, landedPlace, allPlayers, board, playerIndex, lastDiceTotal);
+	else if (landedPlace.type == eType::tax){
 		std::cout << "Pay tax of $" << landedPlace.rent << ".\n";
 		payBank(player, landedPlace.rent);
 	}
-	else if (landedPlace.type == eType::chance)
-	{
-		drawChanceCard(player, board, allPlayers);
-	}
+	else if (landedPlace.type == eType::chance) drawChanceCard(player, board, allPlayers);
 	else if (landedPlace.type == eType::comminty_chest)
-	{
 		drawCommunityChestCard(player, board, allPlayers);
-	}
-	// GO, Jail (just visiting) and Free Parking: nothing happens
+	//Nothing happens for GO, Jail (just visiting) and Free Parking
 }
 void action(Player& player, Place board[], std::vector<Player>& allPlayers, int playerIndex)
 {
 	doublesInRow = 0;
-
-	if (player.debt > 0) //debt from the previous turn (e.g. a card) must be settled first
+	if (player.debt > 0) //debt from the previous turn (a card for exmple)is taken care of first
 	{
 		settleDebt(player, board, allPlayers);
 		if (player.bankrupt) return;
 	}
-
 	if (player.inJail)
 	{
 		int result = jailTurn(player);
@@ -553,12 +502,11 @@ void action(Player& player, Place board[], std::vector<Player>& allPlayers, int 
 			settleDebt(player, board, allPlayers);
 			return;
 		}
-		// result == 2 : roll normally below
+		//result == 2: normal roll below
 	}
-
 	do
 	{
-		player.turn();
+		player.turn();//updating the position...
 		if (doublesInRow == 3)
 		{
 			std::cout << "Three doubles in a row!\n";
@@ -577,12 +525,8 @@ void action(Player& player, Place board[], std::vector<Player>& allPlayers, int 
 	}
 }
 
-// =====================================================================
-//                          BOARD DATA SETUP
-// =====================================================================
-void setStreet(Place board[], int pos, int price,
-	std::string color, int r0, int r1,
-	int r2, int r3, int r4, int rh)
+//BOARD DATA SETUP
+void setStreet(Place board[], int pos, int price, std::string color, int r0, int r1, int r2, int r3, int r4, int rh)
 {
 	board[pos].type = eType::property;
 	board[pos].price = price;
@@ -602,16 +546,8 @@ void setStreet(Place board[], int pos, int price,
 	board[pos].hotel = false;
 	board[pos].mortgaged = false;
 }
-void setupPropertyData(Place board[])
+void setupPropertyData(Place board[])//initializing the details of the board
 {
-	// BROWN
-	setStreet(board, 1, 60, "Brown",
-		2, 10, 30, 90, 160, 250);
-
-	setStreet(board, 3, 60, "Brown",
-		4, 20, 60, 180, 320, 450);
-
-
 	// RAILROAD
 	board[5].type = eType::railroad;
 	board[5].price = 200;
@@ -633,29 +569,6 @@ void setupPropertyData(Place board[])
 	board[35].rent = 25;
 	board[35].owner = players[0];
 
-
-	// LIGHT BLUE
-	setStreet(board, 6, 100, "Light Blue",
-		6, 30, 90, 270, 400, 550);
-
-	setStreet(board, 8, 100, "Light Blue",
-		6, 30, 90, 270, 400, 550);
-
-	setStreet(board, 9, 120, "Light Blue",
-		8, 40, 100, 300, 450, 600);
-
-
-	// PINK
-	setStreet(board, 11, 140, "Pink",
-		10, 50, 150, 450, 625, 750);
-
-	setStreet(board, 13, 140, "Pink",
-		10, 50, 150, 450, 625, 750);
-
-	setStreet(board, 14, 160, "Pink",
-		12, 60, 180, 500, 700, 900);
-
-
 	// UTILITIES
 	board[12].type = eType::utility;
 	board[12].price = 150;
@@ -666,60 +579,36 @@ void setupPropertyData(Place board[])
 	board[28].price = 150;
 	board[28].rent = 0;
 	board[28].owner = players[0];
-
-
+	// BROWN
+	setStreet(board, 1, 60, "Brown", 2, 10, 30, 90, 160, 250);
+	setStreet(board, 3, 60, "Brown", 4, 20, 60, 180, 320, 450);
+	// LIGHT BLUE
+	setStreet(board, 6, 100, "Light Blue", 6, 30, 90, 270, 400, 550);
+	setStreet(board, 8, 100, "Light Blue", 6, 30, 90, 270, 400, 550);
+	setStreet(board, 9, 120, "Light Blue", 8, 40, 100, 300, 450, 600);
+	// PINK
+	setStreet(board, 11, 140, "Pink", 10, 50, 150, 450, 625, 750);
+	setStreet(board, 13, 140, "Pink", 10, 50, 150, 450, 625, 750);
+	setStreet(board, 14, 160, "Pink", 12, 60, 180, 500, 700, 900);
 	// ORANGE
-	setStreet(board, 16, 180, "Orange",
-		14, 70, 200, 550, 750, 950);
-
-	setStreet(board, 18, 180, "Orange",
-		14, 70, 200, 550, 750, 950);
-
-	setStreet(board, 19, 200, "Orange",
-		16, 80, 220, 600, 800, 1000);
-
-
+	setStreet(board, 16, 180, "Orange", 14, 70, 200, 550, 750, 950);
+	setStreet(board, 18, 180, "Orange",	14, 70, 200, 550, 750, 950);
+	setStreet(board, 19, 200, "Orange",	16, 80, 220, 600, 800, 1000);
 	// RED
-	setStreet(board, 21, 220, "Red",
-		18, 90, 250, 700, 875, 1050);
-
-	setStreet(board, 23, 220, "Red",
-		18, 90, 250, 700, 875, 1050);
-
-	setStreet(board, 24, 240, "Red",
-		20, 100, 300, 750, 925, 1100);
-
-
+	setStreet(board, 21, 220, "Red", 18, 90, 250, 700, 875, 1050);
+	setStreet(board, 23, 220, "Red", 18, 90, 250, 700, 875, 1050);
+	setStreet(board, 24, 240, "Red", 20, 100, 300, 750, 925, 1100);
 	// YELLOW
-	setStreet(board, 26, 260, "Yellow",
-		22, 110, 330, 800, 975, 1150);
-
-	setStreet(board, 27, 260, "Yellow",
-		22, 110, 330, 800, 975, 1150);
-
-	setStreet(board, 29, 280, "Yellow",
-		24, 120, 360, 850, 1025, 1200);
-
-
+	setStreet(board, 26, 260, "Yellow", 22, 110, 330, 800, 975, 1150);
+	setStreet(board, 27, 260, "Yellow",	22, 110, 330, 800, 975, 1150);
+	setStreet(board, 29, 280, "Yellow",	24, 120, 360, 850, 1025, 1200);
 	// GREEN
-	setStreet(board, 31, 300, "Green",
-		26, 130, 390, 900, 1100, 1275);
-
-	setStreet(board, 32, 300, "Green",
-		26, 130, 390, 900, 1100, 1275);
-
-	setStreet(board, 34, 320, "Green",
-		28, 150, 450, 1000, 1200, 1400);
-
-
+	setStreet(board, 31, 300, "Green", 26, 130, 390, 900, 1100, 1275);
+	setStreet(board, 32, 300, "Green", 26, 130, 390, 900, 1100, 1275);
+	setStreet(board, 34, 320, "Green", 28, 150, 450, 1000, 1200, 1400);
 	// DARK BLUE
-	setStreet(board, 37, 350, "Dark Blue",
-		35, 175, 500, 1100, 1300, 1500);
-
-	setStreet(board, 39, 400, "Dark Blue",
-		50, 200, 600, 1400, 1700, 2000);
-
-
+	setStreet(board, 37, 350, "Dark Blue", 35, 175, 500, 1100, 1300, 1500);
+	setStreet(board, 39, 400, "Dark Blue", 50, 200, 600, 1400, 1700, 2000);
 	// Reset development and mortgage information
 	for (int i = 0; i < 40; i++)
 	{
@@ -732,9 +621,7 @@ void setupPropertyData(Place board[])
 	}
 }
 
-// =====================================================================
-//             PROPERTY, RENT, AUCTION, MORTGAGE, TRADE
-// =====================================================================
+//PROPERTY, RENT, AUCTION, MORTGAGE, TRADE
 bool isPurchasable(Place& place)
 {
 	return (
@@ -790,207 +677,122 @@ void buyProperty(Player& player, Place& place, std::vector<Player>& players)
 int countRailroads(Place board[], int ownerID)
 {
 	int count = 0;
-
 	for (int i = 0; i < 40; i++)
 	{
-		if (board[i].type == eType::railroad &&
-			board[i].owner.id == ownerID)
-		{
-			count++;
-		}
+		if (board[i].type == eType::railroad &&	board[i].owner.id == ownerID) count++;
 	}
-
 	return count;
 }
 int countUtilities(Place board[], int ownerID)
 {
 	int count = 0;
-
 	for (int i = 0; i < 40; i++)
 	{
-		if (board[i].type == eType::utility &&
-			board[i].owner.id == ownerID)
-		{
-			count++;
-		}
+		if (board[i].type == eType::utility && board[i].owner.id == ownerID) count++;
 	}
-
 	return count;
 }
 bool ownsFullColorGroup(Place board[], int ownerID, std::string color)
 {
 	int totalProperties = 0;
 	int ownedProperties = 0;
-
 	for (int i = 0; i < 40; i++)
 	{
-		if (board[i].type == eType::property &&
-			board[i].color == color)
+		if (board[i].type == eType::property &&	board[i].color == color)
 		{
 			totalProperties++;
-
-			if (board[i].owner.id == ownerID)
-			{
-				ownedProperties++;
-			}
+			if (board[i].owner.id == ownerID) ownedProperties++;
 		}
 	}
-
-	return (totalProperties > 0 &&
-		totalProperties == ownedProperties);
+	return (totalProperties > 0 &&	totalProperties == ownedProperties);
 }
 int calculateRent(Place board[], int pos, int diceTotal)
 {
 	Place& property = board[pos];
-
 	int ownerID = property.owner.id;
-
-	if (ownerID == 0 || property.mortgaged) //unowned or mortgaged: no rent
-	{
-		return 0;
-	}
+	if (ownerID == 0 || property.mortgaged) return 0;//unowned or mortgaged, no rent
 
 	// RAILROAD RENT
 	if (property.type == eType::railroad)
 	{
 		int count = countRailroads(board, ownerID);
-
 		if (count == 1) return 25;
 		if (count == 2) return 50;
 		if (count == 3) return 100;
 		if (count == 4) return 200;
 	}
-
-
 	// UTILITY RENT
 	if (property.type == eType::utility)
 	{
 		int count = countUtilities(board, ownerID);
-
-		if (count == 1)
-		{
-			return diceTotal * 4;
-		}
-
-		if (count == 2)
-		{
-			return diceTotal * 10;
-		}
+		if (count == 1) return diceTotal * 4;
+		if (count == 2)	return diceTotal * 10;
 	}
-
-
 	// STREET PROPERTY RENT
 	if (property.type == eType::property)
 	{
 		int rentAmount = 0;
-
-		if (property.hotel)
-		{
-			rentAmount = property.rentSchedule[5];
-		}
+		if (property.hotel)	rentAmount = property.rentSchedule[5];
 		else
 		{
 			int houses = property.houses;
-
-			if (houses < 0 || houses > 4)
-			{
-				return 0;
-			}
-
+			if (houses < 0 || houses > 4) return 0;
 			rentAmount = property.rentSchedule[houses];
 		}
-
-		if (property.houses == 0 &&
-			!property.hotel &&
-			ownsFullColorGroup(board, ownerID, property.color))
+		if (property.houses == 0 &&	!property.hotel && ownsFullColorGroup(board, ownerID, property.color))
 		{
 			rentAmount *= 2;
 		}
-
 		return rentAmount;
 	}
-
 	return 0;
 }
 void payRent(Player& player, Place& place, std::vector<Player>& players, Place board[], int diceTotal)
 {
 	int ownerID = place.owner.id;
-
-	if (ownerID == 0)  //bank owns it, no rent
-	{
-		return;
-	}
-
+	if (ownerID == 0) return; //bank owns it, no rent
 	if (ownerID == player.id)
 	{
 		std::cout << "You own this property. No rent required.\n";
 		return;
 	}
-
 	if (place.mortgaged)
 	{
 		std::cout << "This property is mortgaged. No rent is due.\n";
 		return;
 	}
-
-	int rentAmount = calculateRent(
-		board, player.pos, diceTotal
-	);
-
-	if (rentAmount <= 0)
-	{
-		return;
-	}
-
-	std::cout << "\nRent for " << place.title
-		<< " is $" << rentAmount << ".\n";
-
+	int rentAmount = calculateRent(	board, player.pos, diceTotal);
+	if (rentAmount <= 0) return;
+	std::cout << "\nRent for " << place.title << " is $" << rentAmount << ".\n";
 	payPlayer(player, ownerID, rentAmount);
 }
 void auctionProperty(Place& place, std::vector<Player>& players)
 {
 	std::cout << "\n========== PROPERTY AUCTION ==========\n";
 	std::cout << "Property: " << place.title << "\n";
-
 	int highestBid = 0;
 	int highestBidder = -1;
-
 	std::vector<bool> passed(n + 1, false);
 	for (int i = 1; i <= n; i++)
 	{
 		if (players[i].bankrupt) passed[i] = true;
 	}
-
 	while (true)
 	{
 		bool someoneCanBid = false;
-
 		for (int i = 1; i <= n; i++)
 		{
-			if (i == highestBidder || passed[i])
-			{
-				continue;
-			}
-
+			if (i == highestBidder || passed[i]) continue;
 			someoneCanBid = true;
-
-			std::cout << "\n" << players[i].name
-				<< ", your cash: $" << players[i].cash << "\n";
-
+			std::cout << "\n" << players[i].name << ", your cash: $" << players[i].cash << "\n";
 			std::cout << "Current highest bid: $" << highestBid << "\n";
 			std::cout << "Enter your bid (0 to pass): ";
-
 			int bid = getInt();
-
-			if (bid == 0)
-			{
-				passed[i] = true;
-			}
+			if (bid == 0) passed[i] = true;
 			else if (bid > highestBid && bid <= players[i].cash)
 			{
 				highestBid = bid;
 				highestBidder = i;
-
 				std::cout << "New highest bid: $" << highestBid << "\n";
 			}
 			else
@@ -999,13 +801,8 @@ void auctionProperty(Place& place, std::vector<Player>& players)
 				passed[i] = true;
 			}
 		}
-
-		if (!someoneCanBid)
-		{
-			break;
-		}
+		if (!someoneCanBid)	break;
 	}
-
 	if (highestBidder == -1)
 	{
 		std::cout << "\nNo player bid for this property.\n";
@@ -1015,161 +812,115 @@ void auctionProperty(Place& place, std::vector<Player>& players)
 	{
 		players[highestBidder].cash -= highestBid;
 		players[0].cash += highestBid;
-
 		place.owner = players[highestBidder];
-
-		std::cout << "\n" << players[highestBidder].name
-			<< " won the auction!\n";
-
+		std::cout << "\n" << players[highestBidder].name << " won the auction!\n";
 		std::cout << "Winning bid: $" << highestBid << "\n";
 	}
 }
 void mortgageProperty(Player& player, Place board[], int playerIndex)
 {
 	int boardPos;
-
 	showProperties(player, board);
 	std::cout << "\nEnter board position to mortgage (1-40, 0 to cancel): ";
 	boardPos = getInt();
-
 	if (boardPos == 0) return;
 	if (boardPos < 1 || boardPos > 40)
 	{
 		std::cout << "Invalid board position.\n";
 		return;
 	}
-
 	boardPos--;
-
 	Place& property = board[boardPos];
-
-	if (!isPurchasable(property) ||
-		property.owner.id != player.id)
+	if (!isPurchasable(property) ||	property.owner.id != player.id)
 	{
 		std::cout << "You do not own this property.\n";
 		return;
 	}
-
 	if (property.mortgaged)
 	{
 		std::cout << "This property is already mortgaged.\n";
 		return;
 	}
-
 	if (property.type == eType::property)
 	{
 		for (int i = 0; i < 40; i++)
 		{
-			if (board[i].type == eType::property &&
-				board[i].color == property.color &&
-				(board[i].houses > 0 || board[i].hotel))
+			if (board[i].type == eType::property &&	board[i].color == property.color &&	(board[i].houses > 0 || board[i].hotel))
 			{
-				std::cout << "You must sell all buildings in this "
-					<< "color group before mortgaging.\n";
+				std::cout << "You must sell all buildings in this color group before mortgaging.\n";
 				return;
 			}
 		}
 	}
-
 	int mortgageValue = property.price / 2;
-
 	property.mortgaged = true;
-
 	player.cash += mortgageValue;
 	players[0].cash -= mortgageValue;
-
 	std::cout << property.title << " has been mortgaged.\n";
 	std::cout << "You received $" << mortgageValue << ".\n";
 }
 void unmortgageProperty(Player& player, Place board[], int playerIndex)
 {
 	int boardPos;
-
 	showProperties(player, board);
 	std::cout << "\nEnter board position to unmortgage (1-40, 0 to cancel): ";
 	boardPos = getInt();
-
 	if (boardPos == 0) return;
 	if (boardPos < 1 || boardPos > 40)
 	{
 		std::cout << "Invalid board position.\n";
 		return;
 	}
-
 	boardPos--;
-
 	Place& property = board[boardPos];
-
-	if (!isPurchasable(property) ||
-		property.owner.id != player.id)
+	if (!isPurchasable(property) ||	property.owner.id != player.id)
 	{
 		std::cout << "You do not own this property.\n";
 		return;
 	}
-
 	if (!property.mortgaged)
 	{
 		std::cout << "This property is not mortgaged.\n";
 		return;
 	}
-
 	int mortgageValue = property.price / 2;
-
 	int payment = (mortgageValue * 11 + 9) / 10;
-
 	if (player.cash < payment)
 	{
 		std::cout << "You do not have enough money to unmortgage it.\n";
 		return;
 	}
-
 	player.cash -= payment;
 	players[0].cash += payment;
-
 	property.mortgaged = false;
-
 	std::cout << property.title << " is now unmortgaged.\n";
 	std::cout << "You paid $" << payment << ".\n";
 }
 void tradeProperties(Player& player, std::vector<Player>& players, Place board[], int playerIndex)
 {
 	int otherID;
-
 	std::cout << "\n========== PROPERTY TRADE ==========\n";
-
 	std::cout << "Enter the ID of the player you want to trade with (1-" << n << ", 0 to cancel): ";
 	otherID = getInt();
-
 	if (otherID == 0) return;
 	if (otherID < 1 || otherID > n || otherID == playerIndex || players[otherID].bankrupt)
 	{
 		std::cout << "Invalid player selection.\n";
 		return;
 	}
-
 	Player& otherPlayer = players[otherID];
-
 	std::cout << "\nTrading with " << otherPlayer.name << "\n";
-
 	std::cout << "Your cash: $" << player.cash << "\n";
 	std::cout << "Other player's cash: $" << otherPlayer.cash << "\n";
-
 	showProperties(player, board);
 	showProperties(otherPlayer, board);
-
 	int myPos, otherPos;
-
-	std::cout << "\nEnter your property board position (1-40). "
-		<< "Enter 0 if you are not offering a property: ";
+	std::cout << "\nEnter your property board position (1-40). Enter 0 if you are not offering a property: ";
 	myPos = getInt();
-
-	std::cout << "Enter the other player's property board position (1-40). "
-		<< "Enter 0 if you are not requesting a property: ";
+	std::cout << "Enter the other player's property board position (1-40). Enter 0 if you are not requesting a property: ";
 	otherPos = getInt();
-
 	Place* myProperty = nullptr;
 	Place* otherProperty = nullptr;
-
 	if (myPos != 0)
 	{
 		if (myPos < 1 || myPos > 40)
@@ -1177,26 +928,18 @@ void tradeProperties(Player& player, std::vector<Player>& players, Place board[]
 			std::cout << "Invalid board position.\n";
 			return;
 		}
-
 		myProperty = &board[myPos - 1];
-
-		if (!isPurchasable(*myProperty) ||
-			myProperty->owner.id != player.id)
+		if (!isPurchasable(*myProperty) || myProperty->owner.id != player.id)
 		{
 			std::cout << "You do not own that property.\n";
 			return;
 		}
-
-		if (myProperty->mortgaged ||
-			myProperty->houses > 0 ||
-			myProperty->hotel)
+		if (myProperty->mortgaged || myProperty->houses > 0 || myProperty->hotel)
 		{
-			std::cout << "You cannot trade a mortgaged property "
-				<< "or a property with buildings.\n";
+			std::cout << "You cannot trade a mortgaged property or a property with buildings.\n";
 			return;
 		}
 	}
-
 	if (otherPos != 0)
 	{
 		if (otherPos < 1 || otherPos > 40)
@@ -1204,90 +947,60 @@ void tradeProperties(Player& player, std::vector<Player>& players, Place board[]
 			std::cout << "Invalid board position.\n";
 			return;
 		}
-
 		otherProperty = &board[otherPos - 1];
-
-		if (!isPurchasable(*otherProperty) ||
-			otherProperty->owner.id != otherPlayer.id)
+		if (!isPurchasable(*otherProperty) || otherProperty->owner.id != otherPlayer.id)
 		{
 			std::cout << "The other player does not own that property.\n";
 			return;
 		}
-
-		if (otherProperty->mortgaged ||
-			otherProperty->houses > 0 ||
-			otherProperty->hotel)
+		if (otherProperty->mortgaged ||	otherProperty->houses > 0 || otherProperty->hotel)
 		{
-			std::cout << "You cannot trade a mortgaged property "
-				<< "or a property with buildings.\n";
+			std::cout << "You cannot trade a mortgaged property or a property with buildings.\n";
 			return;
 		}
 	}
-
 	if (myProperty == nullptr && otherProperty == nullptr)
 	{
 		std::cout << "You must include at least one property in the trade.\n";
 		return;
 	}
-
 	int cashFromMe, cashFromOther;
-
 	std::cout << "\nEnter the amount of cash you will give: $";
 	cashFromMe = getInt();
-
 	std::cout << "Enter the amount of cash the other player will give: $";
 	cashFromOther = getInt();
-
 	if (cashFromMe < 0 || cashFromOther < 0)
 	{
 		std::cout << "Invalid cash amount.\n";
 		return;
 	}
-
-	if (player.cash < cashFromMe ||
-		otherPlayer.cash < cashFromOther)
+	if (player.cash < cashFromMe ||	otherPlayer.cash < cashFromOther)
 	{
 		std::cout << "One of the players does not have enough cash.\n";
 		return;
 	}
-
 	if (!getYesNo("\n" + player.name + ", confirm this trade?"))
 	{
 		std::cout << "Trade cancelled.\n";
 		return;
 	}
-
 	if (!getYesNo(otherPlayer.name + ", do you accept this trade?"))
 	{
 		std::cout << "Trade declined.\n";
 		return;
 	}
-
 	player.cash -= cashFromMe;
 	otherPlayer.cash += cashFromMe;
-
 	otherPlayer.cash -= cashFromOther;
 	player.cash += cashFromOther;
-
-	if (myProperty != nullptr)
-	{
-		myProperty->owner = otherPlayer;
-	}
-
-	if (otherProperty != nullptr)
-	{
-		otherProperty->owner = player;
-	}
-
+	if (myProperty != nullptr) myProperty->owner = otherPlayer;
+	if (otherProperty != nullptr) otherProperty->owner = player;
 	std::cout << "\nTrade completed successfully!\n";
 	std::cout << "Your remaining cash: $" << player.cash << "\n";
-	std::cout << "Other player's remaining cash: $"
-		<< otherPlayer.cash << "\n";
+	std::cout << "Other player's remaining cash: $"	<< otherPlayer.cash << "\n";
 }
 
-// =====================================================================
-//                         HOUSES AND HOTELS
-// =====================================================================
+//HOUSES AND HOTELS
 int houseCost(const std::string& color) //price of one house (a hotel costs the same)
 {
 	if (color == "Brown" || color == "Light Blue") return 50;
@@ -1424,9 +1137,7 @@ void sellBuilding(Player& player, Place board[])
 	std::cout << "Building sold. You received $" << refund << ".\n";
 }
 
-// =====================================================================
-//                     CHANCE AND COMMUNITY CHEST
-// =====================================================================
+//CHANCE AND COMMUNITY CHEST
 void drawChanceCard(Player& player, Place board[], std::vector<Player>& allPlayers)
 {
 	std::cout << "\n--- CHANCE CARD ---\n";
@@ -1567,9 +1278,7 @@ void drawCommunityChestCard(Player& player, Place board[], std::vector<Player>& 
 	}
 }
 
-// =====================================================================
-//                            BANKRUPTCY
-// =====================================================================
+//BANKRUPTCY
 int countActivePlayers(std::vector<Player>& players)
 {
 	int count = 0;
@@ -1628,81 +1337,64 @@ void declareBankruptcy(Player& player, Place board[], std::vector<Player>& playe
 	std::cout << "All properties go to " << players[creditor].name << ".\n";
 }
 
-// =====================================================================
-//                       PROPERTY MANAGEMENT MENU
-// =====================================================================
+//PROPERTY MANAGEMENT MENU
 void propertyManagementMenu(Player& player, std::vector<Player>& players, Place board[], int playerIndex)
 {
 	int choice;
 
 	do
 	{
-		std::cout << "\n========== PROPERTY MANAGEMENT (" << player.name
-			<< ", cash $" << player.cash << ") ==========\n";
-
-		std::cout << "1. Mortgage a property\n";
-		std::cout << "2. Unmortgage a property\n";
-		std::cout << "3. Trade properties\n";
-		std::cout << "4. Build a house/hotel\n";
-		std::cout << "5. Sell a house/hotel\n";
-		std::cout << "6. Show my properties\n";
-		std::cout << "7. Show all players\n";
-		std::cout << "8. Show the board\n";
-		std::cout << "9. Quit game\n";
-		std::cout << "0. End turn\n";
-
+		std::cout << "\n========== PROPERTY MANAGEMENT (" << player.name << ", cash $" << player.cash << ") ==========\n"
+			<< "1. Mortgage a property\n"
+			<< "2. Unmortgage a property\n"
+			<< "3. Trade properties\n"
+			<< "4. Build a house/hotel\n"
+			<< "5. Sell a house/hotel\n"
+			<< "6. Show my properties\n"
+			<< "7. Show all players\n"
+			<< "8. Show the board\n"
+			<< "9. Quit game\n"
+			<< "0. End turn\n";
 		std::cout << "Enter your choice: ";
 		choice = getInt();
-
 		switch (choice)
 		{
 		case 1:
 			mortgageProperty(player, board, playerIndex);
 			break;
-
 		case 2:
 			unmortgageProperty(player, board, playerIndex);
 			break;
-
 		case 3:
 			tradeProperties(player, players, board, playerIndex);
 			break;
-
 		case 4:
 			buildOnProperty(player, board);
 			break;
-
 		case 5:
 			sellBuilding(player, board);
 			break;
-
 		case 6:
 			showProperties(player, board);
 			break;
-
 		case 7:
 			showStatus(players, board);
 			break;
-
 		case 8:
 			showBoard(players, board);
 			break;
-
 		case 9:
-			if (getYesNo("Really quit the game?"))
+			if (getYesNo("Are you sure you want to quit the game?"))
 			{
 				gameOver = true;
 				choice = 0;
 			}
 			break;
-
 		case 0:
 			std::cout << "Turn ended.\n";
 			break;
-
 		default:
 			std::cout << "Invalid choice. Try again.\n";
 		}
-
 	} while (choice != 0);
 }

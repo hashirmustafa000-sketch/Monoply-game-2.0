@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="monopoly-2nd.vcxproj" />
+  <Project Path="monopoly-2nd.vcxproj" Id="2d20e987-7b64-4555-b6a2-8d34b50761be" />
 </Solution>
